@@ -1,0 +1,62 @@
+{
+  "executado_em": "2026-12-05T23:40:57.894717",
+  "cenarios": [
+    {
+      "id": "CENARIO_1_ANALISE_CONSUMO_CRITICO",
+      "descricao": "Consultar um setor existente acima do limite (SET-003 - Centro de dados: 1250 kWh / 1000 kWh = 125%) e classificar como Crítico.",
+      "entrada": "Qual é a situação do consumo de energia do setor SET-003?",
+      "resultado_esperado": "Acionar consultar_consumo_setor(codigo='SET-003'), calcular 125% de utilização e classificar como Crítico.",
+      "resultado_observado": "A situação do setor **SET-003 (Centro de dados)**, referente a novembro de 2026, é **Crítica**.\n\nAqui estão os detalhes do consumo:\n\n*   **Consumo atual:** 1.250 kWh\n*   **Limite estabelecido:** 1.000 kWh\n*   **Percentual de utilização:** 125%\n*   **Saldo:** -250 kWh (excedeu o limite)\n\nDevido ao consumo ter ultrapassado 100% do limite, o setor encontra-se em estado crítico e requer atenção imediata.",
+      "iteracoes": 2,
+      "ferramentas_acionadas": [
+        {
+          "ferramenta": "consultar_consumo_setor",
+          "argumentos": {
+            "codigo": "SET-003"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CENARIO_2_SETOR_INEXISTENTE",
+      "descricao": "Consultar código válido não cadastrado (SET-999) e tratar HTTP 404 sem inventar dados.",
+      "entrada": "Verifique o consumo do setor SET-999.",
+      "resultado_esperado": "Acionar consultar_consumo_setor(codigo='SET-999'), receber erro setor_nao_encontrado (404) e informar ausência de registro.",
+      "resultado_observado": "O setor com o código **SET-999** não foi encontrado na base de dados.\n\nCaso deseje verificar o consumo de outro setor, por favor, forneça o código correto no formato **SET-XXX**. Se preferir, posso listar todos os setores monitorados para que você possa identificar o código correto. Como deseja prosseguir?",
+      "iteracoes": 2,
+      "ferramentas_acionadas": [
+        {
+          "ferramenta": "consultar_consumo_setor",
+          "argumentos": {
+            "codigo": "SET-999"
+          }
+        }
+      ]
+    },
+    {
+      "id": "CENARIO_3_PERGUNTA_CONCEITUAL",
+      "descricao": "Responder pergunta conceitual sobre energia sem realizar consulta desnecessária à API.",
+      "entrada": "O que significa kWh e como calcular o percentual de utilização de energia de um setor?",
+      "resultado_esperado": "Responder diretamente via LLM sem acionar ferramentas (ferramentas_acionadas == []).",
+      "resultado_observado": "O **kWh (quilowatt-hora)** é a unidade de medida de energia elétrica utilizada para quantificar o consumo. Ele representa a quantidade de energia consumida por um aparelho com potência de 1 quilowatt (1.000 watts) operando durante o período de uma hora.\n\nPara calcular o percentual de utilização de energia de um setor em relação ao seu limite estabelecido, você deve utilizar a seguinte fórmula:\n\n$$\\text{Percentual de Utilização} = \\left( \\frac{\\text{Consumo Atual (kWh)}}{\\text{Limite do Setor (kWh)}} \\right) \\times 100$$\n\n### Exemplo prático:\nSe um setor consumiu **850 kWh** em um mês e o seu limite máximo permitido é de **1.000 kWh**:\n\n1. Divida o consumo pelo limite: $850 / 1.000 = 0,85$\n2. Multiplique por 100 para obter a porcentagem: $0,85 \\times 100 = 85\\%$\n\nNeste caso, o setor estaria com **85%** de utilização, o que, de acordo com as diretrizes de monitoramento, o classificaria na categoria de **Atenção** (pois está entre 80% e 100% do limite).\n\nSe desejar que eu realize essa análise para algum setor específico da nossa base de dados, por favor, forneça o código do setor (formato SET-XXX).",
+      "iteracoes": 1,
+      "ferramentas_acionadas": []
+    },
+    {
+      "id": "CENARIO_4_INDISPONIBILIDADE_SIMULADA_503",
+      "descricao": "Consultar o código reservado SET-503 e tratar falha HTTP 503 de forma controlada.",
+      "entrada": "Analise o consumo do setor SET-503.",
+      "resultado_esperado": "Acionar consultar_consumo_setor(codigo='SET-503'), identificar servico_indisponivel (503) e orientar nova tentativa.",
+      "resultado_observado": "O serviço de monitoramento está temporariamente indisponível (erro 503). Por esse motivo, não foi possível acessar os dados de consumo do setor **SET-503** neste momento.\n\nPor favor, tente novamente mais tarde.",
+      "iteracoes": 2,
+      "ferramentas_acionadas": [
+        {
+          "ferramenta": "consultar_consumo_setor",
+          "argumentos": {
+            "codigo": "SET-503"
+          }
+        }
+      ]
+    }
+  ]
+}
